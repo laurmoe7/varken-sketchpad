@@ -174,6 +174,7 @@ button { font: inherit; color: inherit; }
 .stage:has(#pet[data-skin="munchkin"]) { --pet-size: .8; }   /* the munchkin cat is a short-legged little one */
 .stage:has(#pet[data-species="hamster"]) { --pet-size: .8; }   /* the hamster is a small one, like the munchkin */
 .stage:has(#pet[data-species="dragon"]) { --pet-size: 1.1; }   /* the dragon is a tenth bigger (1.1 is the most any pet may be: a test checks) */
+.stage:has(#pet[data-skin="tabbywhite"]) { --pet-size: 1.1; }   /* Big Boy, the tabby and white cat, is a tenth bigger too */
 #pet { width: calc(150px * var(--pet-size)); height: calc(140px * var(--pet-size)); }
 
 /* speech bubble */
@@ -529,6 +530,10 @@ button { font: inherit; color: inherit; }
   border: 1.5px solid var(--line); background: var(--surface-2); border-radius: 18px; cursor: pointer; font-weight: 700;
 }
 .species-grid button { gap: 2px; padding: 8px 4px 6px; font-size: .85rem; }
+/* how many skins you have for a species: a small round sticker in the corner, like the gift count on the Profile button */
+.skin-count { position: absolute; top: 4px; left: 4px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: #fff; border: 2px solid #fff; font-style: normal; font-size: .7rem; font-weight: 800; line-height: 16px; text-align: center; box-shadow: 0 1px 0 rgba(91, 66, 57, .25); pointer-events: none; z-index: 2; }
+html:root[data-skin="quest"] .skin-count { border-color: #c9a227; color: #ffd100; }
+html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .skin-count { background: var(--os-red); color: var(--os-yellow); border: 1px solid #000; border-radius: 0; }
 .species-grid button:focus-visible, .hat-strip button:focus-visible { outline: 3px dashed var(--accent); outline-offset: 2px; }
 .pet.mini { width: 72px; height: 66px; margin: 0; cursor: inherit; pointer-events: none; }
 /* the mini pets (species, skins, closet) are still pictures: the pet's own blinks, glints and sways would run in every one of them
@@ -785,7 +790,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .cart-bag:not([hidden]), .cart-bag.bump { animation: none; } }
 
 /* ---------- daydreams ---------- */
-.dream { position: absolute; left: calc(50% - 40px + var(--walk-x, 0px)); top: -4px; width: 60px; height: 58px; z-index: 3; pointer-events: none; }
+.dream { position: absolute; left: calc(50% - 40px + var(--walk-x, 0px)); top: 4px;   /* (clear of the Shopping / To-do tabs above the stage) */ width: 60px; height: 58px; z-index: 3; pointer-events: none; }
 .dream:not([hidden]) { animation: dream-in .5s ease-out; }
 @keyframes dream-in { from { opacity: 0; transform: translateY(8px) scale(.7); } }
 .dream-cloud {
@@ -814,6 +819,11 @@ button { font: inherit; color: inherit; }
 
 /* ---------- room decor, behind the pet ---------- */
 .room { position: absolute; inset: 0; z-index: 0; }
+/* the fairy lights (decor.js) glow brighter at night, each bulb twinkling a little out of step with the next */
+.stage:is(.night-lamp, .bedtime) .room .fl-glow { opacity: .8; }
+.stage:is(.night-lamp, .bedtime) .room .fl-halo { opacity: .3; animation: fl-twinkle 2.8s ease-in-out calc(var(--i, 0) * -.37s) infinite; }
+@keyframes fl-twinkle { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .stage .room .fl-halo { animation: none; } }
 .decor { position: absolute; transform: translate(-50%, -50%); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .decor svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
 .decor.dragging { cursor: grabbing; filter: drop-shadow(0 4px 0 rgba(91, 66, 57, .25)); z-index: 1; }
@@ -1122,6 +1132,9 @@ html.desktop-list .picker.room-sheet .picker-inner { max-height: calc(var(--shee
 .bfly-wing { fill: #7cc3ff; stroke: var(--pet-ink); stroke-width: 1.4; stroke-linejoin: round; }
 .bfly-low { fill: #a9d8ff; }
 .bfly-spot { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.bfly-vein { fill: none; stroke: #fff; stroke-width: .7; stroke-linecap: round; opacity: .6; }
+.bfly-tip { fill: var(--pet-ink); }
+.bfly-twinkle { fill: #fff; stroke: #ffd36b; stroke-width: .6; stroke-linejoin: round; }
 .bfly-body { fill: none; stroke: var(--pet-ink); stroke-width: 2.4; stroke-linecap: round; }
 .bfly-antenna { fill: none; stroke: var(--pet-ink); stroke-width: 1.1; stroke-linecap: round; }
 .scarf-orange { fill: #e8832a; }
@@ -1163,6 +1176,164 @@ html.desktop-list .picker.room-sheet .picker-inner { max-height: calc(var(--shee
 .side-seam { fill: none; stroke: #d9741f; stroke-width: 1.3; stroke-linecap: round; }
 .side-band { fill: #e9792a; stroke: none; }
 .side-button { fill: #e9792a; stroke: var(--pet-ink); stroke-width: 1.4; }
+/* build 757: more hats, glasses, mouth and neck things */
+.beanie-dome { fill: #9ccbee; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.beanie-rib { fill: none; stroke: #7fb2dc; stroke-width: 1.4; stroke-linecap: round; }
+.beanie-shine { fill: none; stroke: #d3eafb; stroke-width: 2; stroke-linecap: round; }
+.beanie-cuff, .beanie-pom { fill: #fff6ea; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.beanie-cuff-rib, .beanie-pom-line { fill: none; stroke: #e6d3bd; stroke-width: 1.3; stroke-linecap: round; }
+.shroom-cap { fill: #ee5f62; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.shroom-under { fill: #fff1dc; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.shroom-gill { fill: none; stroke: #e3c9a6; stroke-width: 1.2; stroke-linecap: round; }
+.shroom-spot { fill: #fffaf0; }
+.shroom-shine { fill: none; stroke: #ff9c9c; stroke-width: 2.2; stroke-linecap: round; }
+.egg-shell { fill: #fffaf0; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.egg-crack { fill: none; stroke: var(--pet-ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.egg-speck { fill: #e6d2b0; }
+.egg-shine { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
+.sprout-stem-o { fill: none; stroke: var(--pet-ink); stroke-width: 5.4; stroke-linecap: round; }
+.sprout-stem { fill: none; stroke: #6fbf63; stroke-width: 2.4; stroke-linecap: round; }
+.sprout-leaf { fill: #8fd67f; stroke: var(--pet-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.sprout-vein { fill: none; stroke: #5fae58; stroke-width: 1.3; stroke-linecap: round; }
+.prop-mid { fill: #ffd36b; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.prop-left { fill: #f0707f; stroke: var(--pet-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.prop-right { fill: #74b8ea; stroke: var(--pet-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.prop-bill { fill: #8fd6a4; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.prop-shine { fill: none; stroke: #ffb3bc; stroke-width: 1.8; stroke-linecap: round; }
+.prop-stalk { fill: none; stroke: var(--pet-ink); stroke-width: 2.6; stroke-linecap: round; }
+.prop-hub { fill: #ffd36b; stroke: var(--pet-ink); stroke-width: 1.5; }
+.prop-blade-a { fill: #f0707f; stroke: var(--pet-ink); stroke-width: 1.6; }
+.prop-blade-b { fill: #74b8ea; stroke: var(--pet-ink); stroke-width: 1.6; }
+.prop-blades { transform-box: fill-box; transform-origin: 50% 50%; animation: prop-spin .9s linear infinite; }
+@keyframes prop-spin { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@media (prefers-reduced-motion: reduce) { .prop-blades { animation: none; } }
+.pirate-felt { fill: #4a4352; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.pirate-trim { fill: none; stroke: #f2c84b; stroke-width: 1.7; stroke-linecap: round; }
+.pirate-bone-o { fill: none; stroke: var(--pet-ink); stroke-width: 4.6; stroke-linecap: round; }
+.pirate-bone { fill: none; stroke: #fff6ea; stroke-width: 2.4; stroke-linecap: round; }
+.pirate-skull { fill: #fff6ea; stroke: var(--pet-ink); stroke-width: 1.2; stroke-linejoin: round; }
+.pirate-eye { fill: none; stroke: var(--pet-ink); stroke-width: 2.4; stroke-linecap: round; }
+.pirate-tooth { fill: none; stroke: var(--pet-ink); stroke-width: .9; }
+.ncap-cloth { fill: #b7a6ea; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.ncap-star { fill: #ffe9a3; }
+.ncap-shine { fill: none; stroke: #d8cdf7; stroke-width: 2; stroke-linecap: round; }
+.ncap-cuff, .ncap-pom { fill: #fff6ea; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.halo-o { fill: none; stroke: var(--pet-ink); stroke-width: 6.6; }
+.halo-ring { fill: none; stroke: #ffd86b; stroke-width: 3.4; }
+.halo-shine { fill: none; stroke: #fff6cf; stroke-width: 1.5; stroke-linecap: round; }
+.halo-spark { fill: #ffe9a3; stroke: var(--pet-ink); stroke-width: .9; stroke-linejoin: round; }
+.daisy-vine { fill: none; stroke: #6fbf63; stroke-width: 2.6; stroke-linecap: round; }
+.daisy-leaf { fill: #8fd67f; stroke: var(--pet-ink); stroke-width: 1.3; stroke-linejoin: round; }
+.daisy-edge { fill: var(--pet-ink); stroke: var(--pet-ink); stroke-width: 2.6; }
+.daisy-petal { fill: #fffaf0; }
+.daisy-petal.p { fill: #ffc2d6; }
+.daisy-petal.y { fill: #ffeaa0; }
+.daisy-eye { fill: #ffc845; stroke: var(--pet-ink); stroke-width: 1; }
+.bow-wing, .bow-knot { fill: #55b9a8; stroke: var(--pet-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.bow-knot { fill: #3f9d8d; }
+.bow-dot { fill: none; stroke: #fff6ea; stroke-width: 2; stroke-linecap: round; }
+.bow-fold { fill: none; stroke: #3f9d8d; stroke-width: 1.3; stroke-linecap: round; }
+.bell-band { fill: #ee5f6f; stroke: var(--pet-ink); stroke-width: 1.7; }
+.bell-ring { fill: none; stroke: var(--pet-ink); stroke-width: 3; stroke-linecap: round; }
+.bell-ball { fill: #ffd052; stroke: var(--pet-ink); stroke-width: 1.7; }
+.bell-slit { fill: none; stroke: var(--pet-ink); stroke-width: 1.2; stroke-linecap: round; }
+.bell-hole { fill: var(--pet-ink); }
+.bell-shine { fill: none; stroke: #fff3c2; stroke-width: 1.6; stroke-linecap: round; }
+.pearl { fill: #fffaf5; stroke: var(--pet-ink); stroke-width: 1.2; }
+.pearl-shine { fill: none; stroke: #ffd9e4; stroke-width: 1.5; stroke-linecap: round; }
+.lolly-stick-o { fill: none; stroke: var(--pet-ink); stroke-width: 4.2; stroke-linecap: round; }
+.lolly-stick { fill: none; stroke: #fffaf0; stroke-width: 2; stroke-linecap: round; }
+.lolly-candy { fill: #ff9ec1; stroke: var(--pet-ink); stroke-width: 1.8; }
+.lolly-swirl { fill: none; stroke: #fffaf0; stroke-width: 1.7; stroke-linecap: round; }
+.lolly-shine { fill: none; stroke: #ffd3e3; stroke-width: 1.5; stroke-linecap: round; }
+.rose-stem-o { fill: none; stroke: var(--pet-ink); stroke-width: 4.6; stroke-linecap: round; }
+.rose-stem { fill: none; stroke: #5fae58; stroke-width: 2.2; stroke-linecap: round; }
+.rose-leaf, .rose-sepal { fill: #86d17f; stroke: var(--pet-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.rose-leaf-vein { fill: none; stroke: #4f9a52; stroke-width: 1; stroke-linecap: round; }
+.rose-bloom { fill: #ee5568; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
+.rose-petal { fill: none; stroke: #b9364b; stroke-width: 1.3; stroke-linecap: round; }
+.mono-lens { fill: rgba(205, 232, 255, .38); stroke: var(--pet-ink); stroke-width: 4.2; }
+.mono-rim { fill: none; stroke: #f0c14f; stroke-width: 2.2; }
+.mono-chain { fill: none; stroke: #e0a93a; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: .2 3; }
+.mono-shine { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.stars-lens { fill: #ffd45a; stroke: var(--pet-ink); stroke-width: 2.2; stroke-linejoin: round; }
+.stars-arm { fill: none; stroke: var(--pet-ink); stroke-width: 2.4; stroke-linecap: round; }
+.stars-shine { fill: none; stroke: #fff6cf; stroke-width: 1.8; stroke-linecap: round; }
+/* build 759: outfits cut like the dresses (frock() in wardrobe.js); fills are set on the shapes */
+.fr-edge { fill: none; stroke: var(--pet-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.fr-part { stroke: var(--pet-ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.fr-thin { stroke: var(--pet-ink); stroke-width: 1; stroke-linejoin: round; }
+.fr-mark { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pet[data-clothes="picnicdress"] .arm ellipse:not(.arm-hi) { fill: #f4a9ac; }
+.pet[data-clothes="sailordress"] .arm ellipse:not(.arm-hi) { fill: #5878b8; }
+.pet[data-clothes="raincoat"] .arm ellipse:not(.arm-hi) { fill: #ffd34d; }
+.pet[data-clothes="sweater"] .arm ellipse:not(.arm-hi) { fill: #f2a48c; }
+.rain-dome { fill: #ffd34d; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.rain-brim { fill: #ffc533; stroke: var(--pet-ink); stroke-width: 1.9; stroke-linejoin: round; }
+.rain-seam { fill: none; stroke: #e9b320; stroke-width: 1.3; stroke-linecap: round; }
+.rain-shine, .rain-brim-shine { fill: none; stroke: #ffe58f; stroke-width: 2; stroke-linecap: round; }
+.pet[data-clothes="tuxedo"] .arm ellipse:not(.arm-hi) { fill: #4a4352; }
+.pet[data-clothes="pyjamas"] .arm ellipse:not(.arm-hi) { fill: #a9c8f0; }
+/* build 762: more shoes (and their undersides for the sitting pose) and outfits */
+.sn-upper { fill: #e8545f; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
+.sn-cap { fill: #fffaf2; stroke: var(--pet-ink); stroke-width: 1.3; stroke-linejoin: round; }
+.sn-sole { fill: #fffaf2; stroke: var(--pet-ink); stroke-width: 1.6; stroke-linejoin: round; }
+.sn-stripe { fill: none; stroke: #e8545f; stroke-width: 1; stroke-linecap: round; }
+.sn-lace { fill: none; stroke: #fffaf2; stroke-width: 1.3; stroke-linecap: round; }
+.ss-sn-in { fill: #e8545f; }
+.ss-sn-tread { fill: none; stroke: #b93a48; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.ss-sn-ring { fill: #f37480; stroke: #b93a48; stroke-width: 1; }
+.ss-sn-dot { fill: #b93a48; }
+.ss-sn-star { fill: #fffaf2; }
+.wl-boot { fill: #ffd34d; stroke: var(--pet-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.wl-rim { fill: #ffc533; stroke: var(--pet-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.wl-sole { fill: none; stroke: #c98a1c; stroke-width: 2; stroke-linecap: round; }
+.wl-shine { fill: none; stroke: #ffeeb0; stroke-width: 1.8; stroke-linecap: round; }
+.ss-wl { fill: #b98524; stroke: var(--pet-ink); stroke-width: 1.4; }
+.ss-wl-lug { fill: none; stroke: #7d5712; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ss-wl-heel { fill: #94691a; stroke: var(--pet-ink); stroke-width: 1.2; stroke-linejoin: round; }
+.ss-wl-groove { fill: none; stroke: #6a4a10; stroke-width: 1; stroke-linecap: round; }
+.mj-sock { fill: #fffaf2; stroke: var(--pet-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.mj-shoe { fill: #453d4d; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
+.mj-strap { fill: none; stroke: #453d4d; stroke-width: 2.6; stroke-linecap: round; }
+.mj-button { fill: #f6c445; stroke: var(--pet-ink); stroke-width: .7; }
+.mj-shine { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .85; }
+.ss-mj { fill: #e3b98a; stroke: var(--pet-ink); stroke-width: 1.2; }
+.ss-mj-stitch { fill: none; stroke: #b98a58; stroke-width: 1; stroke-dasharray: 1.6 1.5; stroke-linecap: round; }
+.ss-mj-heel { fill: #8a5f47; stroke: var(--pet-ink); stroke-width: 1.2; stroke-linejoin: round; }
+.ss-mj-heart { fill: #f79ab0; }
+.rs-boot { fill: #fffaf2; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
+.rs-band { fill: #f79ab0; stroke: var(--pet-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.rs-lace { fill: none; stroke: #f79ab0; stroke-width: 1.3; stroke-linecap: round; }
+.rs-wheel { fill: #ffd34d; stroke: var(--pet-ink); stroke-width: 1.3; stroke-linejoin: round; }
+.rs-hub { fill: #c98a1c; }
+.rs-stop { fill: #f79ab0; stroke: var(--pet-ink); stroke-width: 1.2; }
+.ss-rs-axle { fill: none; stroke: #8a909c; stroke-width: 1.8; stroke-linecap: round; }
+.ss-rs-plate { fill: #d5d9e2; stroke: var(--pet-ink); stroke-width: 1.2; stroke-linejoin: round; }
+.ss-rs-bolt { fill: #8a909c; }
+.ss-rs-shine { fill: none; stroke: #fff0b0; stroke-width: 1; stroke-linecap: round; }
+.sk-sock { fill: #fff6ea; }
+.sk-line { stroke: var(--pet-ink); stroke-width: 1.7; }
+.sk-edge { fill: none; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
+.sk-stripe { fill: none; stroke: #8fd3c1; stroke-width: 1.5; }
+.sk-toe { fill: #f79ab0; }
+.sk-cuff { fill: #8fd3c1; stroke: var(--pet-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.sk-rib { fill: none; stroke: #5fb29e; stroke-width: 1; stroke-linecap: round; }
+.sk-grip { fill: #8fd3c1; }
+.fl-blade { fill: #58c8d8; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
+.fl-rib { fill: none; stroke: #bdeef4; stroke-width: 1.5; stroke-linecap: round; }
+.fl-pocket { fill: #35a9bd; stroke: var(--pet-ink); stroke-width: 1.6; stroke-linejoin: round; }
+.fl-hole { fill: #1f8799; }
+.wl-toe { fill: none; stroke: #ffeeb0; stroke-width: 1.3; stroke-linecap: round; }
+.sn-bump { fill: none; stroke: #d9cfc0; stroke-width: 1; stroke-linecap: round; }
+.fl-shine { fill: none; stroke: #bdeef4; stroke-width: 1.3; stroke-linecap: round; }
+.ss-fl-strap { fill: none; stroke: #1f8799; stroke-width: 1.8; stroke-linecap: round; }
+.ss-fl-grip { fill: none; stroke: #1f8799; stroke-width: 1; stroke-linecap: round; }
+.pet[data-clothes="aloha"] .arm ellipse:not(.arm-hi) { fill: #3fb5a8; }
+.pet[data-clothes="beesuit"] .arm ellipse:not(.arm-hi) { fill: #5a4038; }
+.pet[data-clothes="kimono"] .arm ellipse:not(.arm-hi) { fill: #f7b9cb; }
+.pet[data-clothes="jersey"] .arm ellipse:not(.arm-hi) { fill: #ff8f33; }
+.pet[data-clothes="denimjacket"] .arm ellipse:not(.arm-hi) { fill: #6f9bd8; }
 .cb-shaft { fill: #c47a48; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
 .cb-foot { fill: #9c5a32; stroke: var(--pet-ink); stroke-width: 1.7; stroke-linejoin: round; }
 .flag-red { fill: #d8423a; } .flag-white { fill: #fff; } .flag-blue { fill: #2f5fb3; }
@@ -1186,6 +1357,8 @@ html.desktop-list .picker.room-sheet .picker-inner { max-height: calc(var(--shee
 .clog-sole { fill: #a8703c; stroke: var(--pet-ink); stroke-width: 1.5; stroke-linejoin: round; }
 .clog-grain { fill: none; stroke: #c48848; stroke-width: 1; stroke-linecap: round; }
 .clog-heart { fill: #ee4f6c; }
+.clog-inset { fill: #f0c58f; stroke: none; }
+.clog-groove { fill: none; stroke: #6b4322; stroke-width: .9; stroke-linecap: round; opacity: .7; }
 
 /* Top 10 */
 .fav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
@@ -1412,6 +1585,18 @@ html.desktop-list .picker.room-sheet .picker-inner { max-height: calc(var(--shee
 .pet[data-skin="munchkin"] :is(.foot-side, .shoe-l, .shoe-r) { scale: .82 .62; transform-box: fill-box; transform-origin: 50% 0%; }
 .ragdoll-mask { fill: #e6d4c4; }
 /* Siamese: a cream body with dark seal-brown points (ears, mask, paws and feet) and blue eyes */
+/* Big Boy (tabby and white): white body and paws under a brown tabby hood (the hood and stripes are drawn in index.html), green eyes */
+.pet[data-skin="tabbywhite"] { --pet-skin: #fffaf3; --pet-skin-shade: #efe3d4; --pet-ear-in: #f2a9ab; --pet-mark: #4f4339; }
+.pet[data-skin="tabbywhite"] [data-sk~="tabbywhite"] { display: inline; }
+.pet[data-skin="tabbywhite"] .ear { fill: #857563; }
+.tw-hood { fill: #857563; }
+.tw-chin { fill: #5c4f44; opacity: .8; }
+.tw-stripes path { fill: #4f4339; opacity: .85; }
+/* long thin white whiskers like the real cat (drawn in his skin group), the plain cat ones hidden */
+.pet[data-skin="tabbywhite"] .whiskers { display: none; }
+.tw-whiskers, .tw-whiskers-edge { fill: none; stroke: #fffaf3; stroke-width: 1.1; stroke-linecap: round; }
+.tw-whiskers-edge { stroke: var(--pet-ink); stroke-width: 2.3; opacity: .8; }
+.pet[data-skin="tabbywhite"] .eyes-open .ink { fill: #74b35a; stroke: #2f3a26; stroke-width: 1.5; }
 .pet[data-skin="siamese"] { --pet-skin: #f6ead9; --pet-skin-shade: #6e5042; --pet-ear-in: #a87c6c; --pet-mark: #6e5042; }
 .pet[data-skin="siamese"] [data-sk~="siamese"] { display: inline; }
 .siamese-mask { fill: url(#siameseFade); }
@@ -1631,6 +1816,34 @@ html.desktop-list .picker.room-sheet .picker-inner { max-height: calc(var(--shee
 .stage.toy-wreck .toy [data-toy]:not([data-toy="wrecker"]) { display: none !important; }
 .stage.toy-wreck .toy [data-toy="wrecker"] { display: inline !important; }
 .stage.toy-none .toy { display: none !important; }   /* the ring menu's no-toy choice */
+.toy [data-toy="laser"] { display: none; }   /* the laser pen (app-laser.js): tap it and he chases the red dot */
+.stage.toy-laser .toy [data-toy]:not([data-toy="laser"]) { display: none !important; }
+.stage.toy-laser .toy [data-toy="laser"] { display: inline !important; }
+.laser-body { fill: #ffb3c8; stroke: var(--pet-ink); stroke-width: 1.5; }
+.laser-cap { fill: #d9d4e4; stroke: var(--pet-ink); stroke-width: 1.3; }
+.laser-btn { fill: #ff4f7b; }
+.laser-tip { fill: #ff2b55; filter: drop-shadow(0 0 1.5px #ff2b55); }
+html.desktop-pet .stage.laser-on .toy { visibility: hidden; }   /* (it would fly along in his window) */
+.laser-shield { position: fixed; inset: 0; z-index: 9400; background: transparent; cursor: none; touch-action: none; }
+/* the dot: a soft breathing glow round a bright core that flickers and trembles a little, like a real laser in a hand; a fast dot leaves a streak (.laser-trail) */
+.laser-dot { position: fixed; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; pointer-events: none; z-index: 9600; }
+.laser-dot::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 60, 90, .6) 0, rgba(255, 43, 85, .22) 45%, transparent 70%); animation: laser-glow 1.1s ease-in-out infinite; }
+.laser-dot i { position: absolute; left: 7px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff 0 16%, #ff6a86 38%, #ff1f4b 75%); box-shadow: 0 0 6px 2px rgba(255, 43, 85, .8); animation: laser-jitter .14s steps(2) infinite; }
+@keyframes laser-glow { 50% { scale: 1.3; opacity: .7; } }
+@keyframes laser-jitter { 0% { translate: 0 0; opacity: 1; } 25% { translate: .6px -.4px; opacity: .85; } 50% { translate: -.5px .5px; opacity: 1; } 75% { translate: .3px .6px; opacity: .9; } }
+.laser-trail { position: fixed; left: 0; top: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #ff2b55; box-shadow: 0 0 6px 2px rgba(255, 43, 85, .5); pointer-events: none; z-index: 9590; }
+/* his moves in the game (app-laser.js; the page's copy of him too): leaning into the flight, the stalk (low, bottom wiggling), the pounce,
+   holding it under his paws, looking round when it goes out. They rotate and scale .pet-svg, which Lauren allowed for new moves (build 355). */
+.pet.laser-chase .pet-svg { rotate: var(--lean, 0deg); transition: rotate .15s linear; }
+.pet.laser-stalk .pet-svg { animation: laser-wiggle .46s ease-in-out infinite; transform-origin: 50% 92%; }
+.pet.laser-pounce .pet-svg { animation: laser-pounce .32s cubic-bezier(.3, .8, .4, 1) both; transform-origin: 50% 92%; }
+.pet.laser-caught .pet-svg { animation: laser-knead .34s ease-in-out infinite alternate; transform-origin: 50% 92%; }
+.pet.laser-lost .pet-svg { animation: laser-lost 1.3s ease-in-out both; transform-origin: 50% 92%; }
+@keyframes laser-wiggle { 0%, 100% { translate: 0 5px; scale: 1.07 .9; rotate: -4deg; } 50% { translate: 0 5px; scale: 1.07 .9; rotate: 4deg; } }
+@keyframes laser-pounce { 0% { translate: 0 6px; scale: 1.1 .86; } 45% { translate: 0 -18px; scale: .9 1.12; } 100% { translate: 0 2px; scale: 1.1 .9; } }
+@keyframes laser-knead { from { translate: 0 2px; scale: 1.05 .95; rotate: -2deg; } to { translate: 0 0; scale: 1 1; rotate: 2deg; } }
+@keyframes laser-lost { 0% { rotate: 0deg; } 25% { rotate: -9deg; } 55% { rotate: 9deg; } 80% { rotate: -3deg; } 100% { rotate: 0deg; } }
+.laser-ghost, .laser-ghost * { pointer-events: none !important; }
 .wreck-spike { fill: #1b1b22; stroke: #dfe2f2; stroke-width: 1.5; stroke-linejoin: round; paint-order: stroke; }   /* (a pale rim: a black ball is lost on a dark window) */
 .wreck-fill { fill: #34343f; stroke: #8b8fa6; stroke-width: 1; }
 .wreck-hi { fill: none; stroke: #b9bccb; stroke-width: 1.4; stroke-linecap: round; opacity: .8; }
@@ -1724,7 +1937,7 @@ body:has(#roomSheet[open]) .toy { pointer-events: none; }
 .teddy-blush { fill: #ffb3c1; opacity: .8; }
 .pet .blanket { display: none; }
 .pet.tucked .blanket { display: inline; animation: blanket-in .6s cubic-bezier(.3, 1.4, .5, 1); }
-.pet.tucked .outfit-feet { display: none; }
+.pet.tucked :is(.outfit-feet, .outfit-feet-back) { display: none; }
 @keyframes blanket-in { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
 .blanket-cloth { fill: none; stroke: var(--prop-ink); stroke-width: 1.8; stroke-linejoin: round; }
 .quilt-seam { fill: none; stroke: #b98aa0; stroke-width: 1; stroke-dasharray: 2.4 2; opacity: .8; }
@@ -2161,6 +2374,15 @@ html[data-theme="dark"] .trip-stamp { mix-blend-mode: normal; --stamp-ink: #ff8a
 
 /* to-do dates and the clipboard (app-todo.js) */
 .qty-tag { flex: none; align-self: center; font-size: .72rem; font-weight: 800; line-height: 1; padding: 4px 8px; border-radius: 999px; background: var(--paper-pink, #ffe3ea); color: var(--muted); border: 1.5px solid var(--line); white-space: nowrap; }
+/* who ticked an item on the household's shared list (app.js whoTicked): the qty tag's look, a little smaller */
+.who-tag { flex: none; align-self: center; max-width: 7em; overflow: hidden; text-overflow: ellipsis; font-size: .66rem; font-weight: 800; line-height: 1; padding: 3px 7px; border-radius: 999px; background: var(--paper-pink, #ffe3ea); color: var(--muted); border: 1.5px solid var(--line); white-space: nowrap; }
+/* the Household sheet's members (app-household.js) */
+.house-members { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 6px; }
+.house-member { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.house-name { font-weight: 800; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.house-tag { font-size: .72rem; font-weight: 800; color: var(--muted); }
+.house-member .pill-btn { padding: 4px 10px; font-size: .8rem; }
+.item-who { margin: 2px 0 6px; }
 .due-tag { flex: none; align-self: center; font-size: .72rem; font-weight: 800; line-height: 1; padding: 4px 8px; border-radius: 999px; background: rgba(212, 182, 138, .25); color: var(--muted); border: 1.5px solid var(--line); white-space: nowrap; }
 .due-tag.due-soon { background: #fff0c2; color: #8a6420; border-color: #e8cf86; }
 .due-tag.due-today { background: #ffe19a; color: #6e4a0c; border-color: #e0b24c; }
@@ -2173,6 +2395,28 @@ html[data-list="todo"] .item:not(.done) .item-text { cursor: pointer; }
 .task-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .task-chips .pill-btn { background: var(--surface); padding: 7px 14px; font-size: .88rem; }
 .task-chips .pill-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: transparent; }
+/* the task sheet's rows (build 730): a label column, then the controls; the four due chips share one line */
+.task-due { flex-wrap: nowrap; gap: 6px; }
+.task-due .pill-btn { flex: 1 1 0; min-width: 0; padding: 7px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8rem; }
+.task-row { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+/* (build 731) Cancel and Save sit by the title, always in view; the rows are in two soft panels, when and repeat */
+.task-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.task-head h2 { margin: 0; }
+.task-card { padding: 12px 10px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.task-card > * + *, #untilField .task-row + .task-row { margin-top: 10px; }
+.pet-sheet .picker-inner > .task-card + .task-card { margin-top: 10px; }
+html:root[data-skin="quest"] .task-card { border-radius: 4px; background: rgba(0, 0, 0, .22); }
+.task-row-label { flex: none; width: 4.2em; font-size: .9rem; font-weight: 800; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.task-row .task-select { flex: 1; width: auto; min-width: 0; }
+.task-row input.task-date { flex: none; }
+.task-colon { font-weight: 800; color: var(--muted); }
+.task-x { flex: none; width: 30px; height: 30px; margin-left: 2px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }
+.task-x:hover, .task-x:focus-visible { background: var(--hl-soft); color: var(--ink); outline: none; }
+.task-x[hidden] { display: none; }
+.task-dow { margin-left: calc(4.2em + 6px); }
+.task-note[hidden] { display: none; }
+.task-card .task-note { margin: 10px 0 0; padding-top: 10px; border-top: 1.5px dashed var(--line); color: var(--ink); opacity: .8; }
+.task-card .task-note:not(.warn)::before { content: "↻ "; font-weight: 800; }
 .task-date-label { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: .88rem; font-weight: 700; color: var(--muted); }
 .task-date-label .text-btn { padding: 4px; font-size: .85rem; }
 .task-date { font: inherit; padding: 6px 8px; border: 1.5px solid var(--outline); border-radius: 10px; background: var(--surface); color: var(--ink); }
@@ -2440,7 +2684,7 @@ html.typing .page-fade { display: none; }
 .closet-empty { grid-column: 1 / -1; }
 
 /* ---------- a wish: Fumu asking for a snack (app-treats.js) ---------- */
-.wish { position: absolute; left: calc(50% - 100px * var(--pet-size, 1) + var(--walk-x, 0px)); top: 2px; z-index: 4; width: 58px; height: 62px; padding: 0; border: 0; background: none; cursor: pointer; animation: wish-in .4s cubic-bezier(.3, 1.6, .5, 1); }
+.wish { position: absolute; left: calc(50% - 100px * var(--pet-size, 1) + var(--walk-x, 0px)); top: 8px; z-index: 4; width: 58px; height: 62px; padding: 0; border: 0; background: none; cursor: pointer; animation: wish-in .4s cubic-bezier(.3, 1.6, .5, 1); }
 .wish[hidden] { display: none; }
 .wish-cloud { position: absolute; left: 0; top: 0; width: 58px; height: 44px; display: grid; place-items: center; background: var(--surface); border: 1.8px solid var(--outline); border-radius: 24px; box-shadow: 0 2px 0 var(--shadow); animation: wish-bob 3.4s ease-in-out .5s infinite; }
 .wish-cloud img { width: 32px; height: 32px; display: block; }
@@ -2642,13 +2886,15 @@ html:root .dock #profileBtn { --tilt: 5deg; --sticker: #d9ccf5; --sticker-ink: #
 #stampBtn.profile-link::before { background: rgba(255, 200, 215, .8); }
 
 .task-select { width: 100%; box-sizing: border-box; padding: 8px 12px; }
-.task-dow { margin: 6px 0; gap: 5px; }
-.task-dow .pill-btn { padding: 6px 9px; font-size: .8rem; }
+.task-dow { gap: 4px; flex-wrap: nowrap; }
+.task-dow .pill-btn { flex: 1 1 0; min-width: 0; padding: 6px 0; font-size: .78rem; text-align: center; }
 
 .task-note.warn { color: var(--danger); font-weight: 800; }
-.task-confirm { display: flex; gap: 10px; }
-.task-confirm .pill-btn { flex: 1; padding: 10px 14px; }
+.task-confirm { display: flex; gap: 8px; }
+.task-confirm .pill-btn { flex: none; padding: 7px 16px; font-size: .9rem; }
 .task-save { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 800; }
+html:root .task-head .task-confirm .pill-btn.task-save { background: var(--accent); color: var(--accent-ink); }   /* (each theme turns every pill its surface colour: Save stays the main button) */
+html:root[data-skin="quest"] .task-sheet .task-head .task-confirm .pill-btn.task-save { background: var(--accent); color: var(--accent-ink); }   /* (Quest, Old School and Bonfire style buttons more specifically) */
 
 /* the Pet menu (dressing room) gets the same paper-card look as the other menus */
 .dress-tabs button { border-radius: 16px; box-shadow: 0 2px 0 var(--shadow); }
@@ -2755,15 +3001,39 @@ html:root .cal-month select { flex: none; }
 .shoot-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); transition: opacity .25s, translate .25s; }
 .shoot.clean .shoot-ui, .shoot.clean .shoot-x { opacity: 0; pointer-events: none; translate: 0 30px; }
 .shoot-x { position: absolute; left: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 var(--shadow); transition: opacity .25s; }
-.shoot-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.shoot-row { display: flex; justify-content: safe center; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
 .shoot-row::-webkit-scrollbar { display: none; }
 .shoot-chip { flex: none; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper-cell); color: var(--ink); font: inherit; font-weight: 800; font-size: .82rem; cursor: pointer; box-shadow: 0 2px 0 var(--shadow); }
 .shoot-chip[aria-pressed="true"] { background: var(--paper-sel); border-color: var(--hl); }
-.shoot-pick { align-items: center; justify-content: center; gap: 8px 12px; flex-wrap: wrap; }
-.shoot-bgname { min-width: 120px; text-align: center; font-family: var(--font-display); font-size: 1.05rem; }
 .shoot-arrow { width: 36px; height: 32px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 0 var(--shadow); }
 .shoot-snap { align-self: center; display: flex; align-items: center; gap: 8px; padding: 10px 28px; border-radius: 999px; border: 3px solid #fff; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); }
 .shoot-snap svg { width: 22px; height: 22px; }
+.shoot-row.more-r { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.shoot-row.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%); mask-image: linear-gradient(90deg, transparent, #000 15%); }
+.shoot-row.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+/* the tabs: plain words, the open one underlined, like a phone camera's modes */
+.shoot-tabs { display: flex; align-self: center; gap: 2px; padding: 2px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: 0 1px 0 var(--shadow); }
+.shoot-tabs button { padding: 4px 12px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 800; font-size: .8rem; opacity: .7; cursor: pointer; border-radius: 999px; }
+.shoot-tabs button[aria-selected="true"] { opacity: 1; background: var(--paper-sel); box-shadow: inset 0 -2px 0 var(--hl); }
+.shoot.cam .shoot-tabs [data-tab="bg"] { display: none; }
+/* the bar: camera, the round shutter, the self-timer */
+.shoot-bar { display: flex; align-items: center; justify-content: center; gap: 34px; padding-top: 2px; }
+.shoot-round { position: relative; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 var(--shadow); }
+.shoot-round svg { width: 22px; height: 22px; opacity: .65; }
+.shoot-round[aria-pressed="true"] { background: var(--paper-sel); border-color: var(--hl); }
+.shoot-round[aria-pressed="true"] svg { opacity: 1; }
+.shoot-timer b { position: absolute; right: -4px; bottom: -4px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--badge, var(--hl)); color: #fff; font-size: .7rem; line-height: 18px; text-align: center; display: none; }
+.shoot-timer[aria-pressed="true"] b { display: block; }
+.shoot-shutter { width: 68px; height: 68px; padding: 0; border-radius: 50%; border: 4px solid #fff; background: rgba(255, 255, 255, .35); display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 0 var(--shadow), 0 0 0 1.5px var(--line); }
+.shoot-shutter span { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); transition: scale .15s, background .2s; }
+.shoot-shutter:active span { scale: .88; }
+.shoot-shutter.counting span { background: var(--surface); scale: .6; border-radius: 12px; }
+.shoot-shutter:disabled { opacity: .6; }
+.shoot-flip { left: auto; right: 12px; }
+.shoot-flip[hidden] { display: none; }.shoot-count { position: absolute; left: 50%; top: 14%; translate: -50% -50%; z-index: 4; font-family: var(--font-display); font-size: 6rem; line-height: 1; color: #fff; text-shadow: 0 3px 0 rgba(90, 60, 50, .35), 0 0 18px rgba(255, 150, 190, .8); pointer-events: none; }
+.shoot-count[hidden] { display: none; }
+.shoot-count.pop { animation: shoot-count 1s ease-out; }
+@keyframes shoot-count { 0% { scale: 1.6; opacity: 0; } 20% { scale: 1; opacity: 1; } 80% { opacity: 1; } 100% { scale: .8; opacity: 0; } }
 .shoot-btn { bottom: 62px; }
 /* the camera behind the pet (app-shoot.js) */
 .shoot-cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #2a1f1b; }
@@ -2771,12 +3041,11 @@ html:root .cal-month select { flex: none; }
 .shoot-cam.mirror { transform: scaleX(-1); }
 .shoot.cam .shoot-bg, .shoot.cam .shoot-sparkles { display: none; }
 .shoot.cam .shoot-pet { touch-action: none; cursor: grab; }
-.shoot-camchip { align-self: center; }
-.shoot.cam #shootPrev, .shoot.cam #shootNext, .shoot.cam .shoot-bgname { display: none; }
-.shoot-camnote { margin: 0; text-align: center; font-size: .8rem; font-weight: 800; color: var(--ink); text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
-.shoot.cam .shoot-camnote { background: rgba(255, 253, 248, .85); border-radius: 999px; padding: 4px 12px; align-self: center; text-shadow: none; }
+.shoot.cam .shoot-camnote { background: color-mix(in srgb, var(--surface) 88%, transparent); border-radius: 999px; padding: 4px 12px; align-self: center; text-shadow: none; }
 .shoot.clean .shoot-camnote { display: none; }
-@media (prefers-reduced-motion: reduce) { .shoot-sparkles span { animation: none; opacity: .6; } .shoot-flash.pop { animation: none; } }
+.shoot-camfix { align-self: center; }
+.shoot-camfix[hidden], .shoot.clean .shoot-camfix { display: none; }
+@media (prefers-reduced-motion: reduce) { .shoot-sparkles span { animation: none; opacity: .6; } .shoot-flash.pop, .shoot-count.pop { animation: none; } }
 
 /* the open drop-down list (app-select.js): round, soft and in the app's colours */
 .cs-pop { position: fixed; z-index: 120; overflow-y: auto; padding: 6px; border-radius: 20px; background: var(--paper); border: 2px solid var(--paper-edge); box-shadow: 0 4px 0 var(--shadow), 0 10px 24px rgba(0, 0, 0, .25); scrollbar-width: none; animation: cs-in .16s cubic-bezier(.3, 1.5, .5, 1); transform-origin: 50% 0; display: flex; flex-direction: column; gap: 2px; }
@@ -2844,10 +3113,14 @@ html[data-list="todo"] .recipe-btn { display: none; }
 /* the finished photo (app-photo.js) */
 .photo-result { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(60, 40, 34, .78); }
 .photo-result[hidden] { display: none; }
+.photo-note { margin: 0; text-align: center; font-size: .8rem; font-weight: 800; color: #3a2a24; background: rgba(255, 253, 248, .9); border-radius: 999px; padding: 4px 12px; }
+.photo-note[hidden] { display: none; }
 .photo-result img { max-width: 100%; max-height: calc(100% - 90px); object-fit: contain; border-radius: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); background: #fff; }
 .photo-actions { display: flex; gap: 10px; align-items: center; }
 .photo-btn { padding: 10px 22px; }
 .photo-btn[hidden] { display: none; }
+.photo-result { padding-top: calc(60px + env(safe-area-inset-top, 0px)); }
+.photo-x, .shoot.clean .photo-x { z-index: 1; opacity: 1; pointer-events: auto; translate: none; }
 
 /* the recipe helper is open: Fumu searches with the magnifying glass (app-recipe.js), sweeping it and his eyes about */
 #pet.searching:not([data-state="sleepy"], .tucked) .arm-r { transform: rotate(0deg); translate: -15px -16px; animation: search-sweep 2.6s ease-in-out infinite alternate; }
@@ -2939,6 +3212,8 @@ html.desktop-pet .dream-dot.d2 { left: -12px; top: 54px; }
 html.desktop-pet .stage:has(.look-preview) .bubble { display: block; z-index: 40; left: auto !important; right: 2px !important; bottom: 58px; top: auto !important; margin: 0; max-width: 30% !important; }   /* the style preview shows card, bubble and ring together: the bubble stands to the side so nothing covers it */
 html.desktop-pet .stage .inbox-card { top: auto; bottom: calc(100% - 28px); }   /* (its lower part sits in the empty space above his head, so the whole card fits in the window without him moving) */   /* normal size: if he is at the side of the screen his window slides onto it while the card shows (app-desktop.js) */
 html.desktop-pet.card-narrow .stage .inbox-card { left: calc(var(--vis-l, 0px) + 8px); right: calc(100vw - var(--vis-r, 100vw) + 8px); }   /* (only when it cannot slide: then it is as wide as the part of the window that shows) */
+html.desktop-pet .stage .remind-card, html.desktop-pet.card-narrow .stage .remind-card { left: var(--vis-l, 0px); right: calc(100vw - var(--vis-r, 100vw)); width: max-content; min-width: 200px; max-width: min(272px, calc(var(--vis-r, 100vw) - var(--vis-l, 0px) - 16px)); margin: 0 auto; box-sizing: border-box; }   /* a task's card is narrower, centred on the part of the window that shows (so it slides by itself near the side of the screen) */
+html.desktop-pet .stage .remind-card .inbox-actions > button { white-space: nowrap; flex: none; } html.desktop-pet .stage .remind-card .inbox-actions > .inbox-done { margin-left: auto; } html.desktop-pet .stage .remind-card .inbox-actions > :nth-last-child(2) { margin-right: 14px; }   /* (room between In 10 min and the cross, also when the card is as narrow as it gets) */
 /* choice from the settings window: no cushion under him (the bed at night stays) */
 html.desktop-pet.desk-nocushion .stage:not(.bedtime) .cushion { display: none; }
 html.desktop-pet.desk-nobubbles:not(.grab-say) .bubble { display: none !important; }   /* (the grab key's answer still shows) */
@@ -3096,8 +3371,8 @@ html.desktop-pet .stage.bed-settle { transition: rotate .6s cubic-bezier(.3, 1.3
 /* the ring menu (app-ring.js): little round buttons in an arc above him when the pointer rests on him (small desktop window only) */
 .ring { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
 .ring[hidden] { display: none; }
-.ring-btn { position: absolute; width: 34px; height: 34px; padding: 5px; border: 1.8px solid var(--outline); border-radius: 50%; background: var(--surface); box-shadow: 0 2px 0 var(--outline); cursor: pointer; pointer-events: auto; animation: ring-pop .28s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i, 0) * 40ms); -webkit-tap-highlight-color: transparent; }
-.ring-btn img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.ring-btn { position: absolute; width: 36px; height: 36px; padding: 6px; box-sizing: border-box; border: 1.8px solid var(--outline); border-radius: 50%; background: var(--surface); box-shadow: 0 2px 0 var(--outline); cursor: pointer; pointer-events: auto; animation: ring-pop .28s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i, 0) * 40ms); -webkit-tap-highlight-color: transparent; }
+.ring-btn img { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 .6px #fff8ee) drop-shadow(0 0 .6px #fff8ee) drop-shadow(0 0 .4px #fff8ee); }   /* (a cream sticker edge: the cocoa outlines vanish on a dark ring) */
 .ring-btn:hover { background: #fff4d6; translate: 0 -2px; }
 .ring-btn:active { translate: 0 1px; box-shadow: none; }
 .ring-btn[aria-pressed="true"] { background: #ffe3a8; box-shadow: 0 0 10px 3px rgba(255, 205, 120, .7), 0 2px 0 var(--outline); }
@@ -3343,14 +3618,37 @@ html.desktop-pet.ring-open .stage .bubble.ring-moved { left: var(--rl, 4px) !imp
 /* the Shop (app-shop.js): a test page, nothing can be bought */
 .shop-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; scrollbar-width: none; }
 .shop-head { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem; color: var(--ink); }
-.shop-card { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 18px; background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--shadow); }
-.shop-card > img { width: 44px; height: 44px; }
+.shop-card { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 20px; background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--shadow); }
+.shop-pic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--hl) 26%, var(--paper)); box-shadow: inset 0 0 0 1.5px var(--outline); }
+.shop-pic > img { width: 34px; height: 34px; }
 .shop-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .shop-body b { color: var(--ink); }
-.shop-body span, .shop-perks { font-size: .8rem; font-weight: 700; color: var(--muted); }
-.shop-perks { margin: 0; padding-left: 16px; }
-.shop-premium { background: var(--stage-top); border-color: var(--outline); }
+.shop-body span { font-size: .8rem; font-weight: 700; color: var(--muted); }
 .shop-buy { background: var(--surface); white-space: nowrap; }
+/* the Fumufumu Plus card: a soft glow at the top, sparkles, ticked perks and a yearly / monthly pick */
+.plus-card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 12px; border-radius: 24px; border: 2px solid var(--outline); box-shadow: 0 3px 0 var(--shadow); overflow: hidden;
+  background: radial-gradient(120% 70% at 85% -10%, var(--hl-glow), transparent 60%), linear-gradient(color-mix(in srgb, var(--hl) 26%, var(--paper)), var(--paper) 62%); }
+.plus-card::before, .plus-card::after { content: "✦"; position: absolute; color: var(--hl); opacity: .55; pointer-events: none; }
+.plus-card::before { top: 10px; right: 16px; font-size: 1.1rem; }
+.plus-card::after { top: 38px; right: 40px; font-size: .7rem; opacity: .4; }
+.plus-head { display: flex; align-items: center; gap: 12px; }
+.plus-head > img { width: 54px; height: 54px; flex: none; filter: drop-shadow(0 2px 0 var(--shadow)); }
+.plus-titles { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.plus-name { font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); line-height: 1.1; }
+.plus-tag { font-size: .8rem; font-weight: 700; color: var(--muted); }
+.plus-perks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.plus-perks li { position: relative; padding-left: 26px; font-size: .86rem; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.plus-perks li::before { content: "✓"; position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--hl); color: #fff; font-size: .72rem; font-weight: 900; }
+.plus-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.plus-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 14px 10px 9px; border-radius: 16px; background: var(--paper); border: 2px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 0 var(--shadow); transition: transform .12s; }
+.plus-plan:active { transform: translateY(1px); }
+.plus-plan.on { border-color: var(--hl); background: var(--surface); box-shadow: 0 0 0 3px var(--hl-glow), 0 2px 0 var(--shadow); }
+.plus-plan-name { font-size: .78rem; font-weight: 800; color: var(--muted); }
+.plus-price { display: flex; align-items: baseline; gap: 3px; }
+.plus-price b { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); }
+.plus-price small, .plus-sub { font-size: .72rem; font-weight: 700; color: var(--muted); }
+.plus-ribbon { position: absolute; top: -10px; left: 8px; max-width: calc(100% - 14px); padding: 2px 8px; border-radius: 999px; background: var(--badge); color: #fff; font-style: normal; font-size: .66rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1.5px 0 var(--shadow); }
+html:root .shop-sheet .plus-cta { width: 100%; padding: 11px 14px; font-size: 1rem; font-weight: 800; background: var(--hl); color: #fff; border-color: var(--hl); box-shadow: 0 3px 0 var(--shadow), 0 0 14px var(--hl-glow); }
 .shop-note { min-height: 1.2em; margin: 0; text-align: center; }
 
 /* the sneaky snack (app-steal.js): the emoji he took is gone from its row until he spits it back */
@@ -3505,7 +3803,7 @@ html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.add, .item, .goal, .fav, .options, .picker .closet-wear) { border: 1px solid #000; border-radius: 0; background: var(--os-dark); box-shadow: inset 1px 1px 0 var(--os-lo), inset -1px -1px 0 var(--os-hi); }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .item-text { color: var(--os-yellow); text-shadow: var(--os-text); font-weight: 400; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .item.done .item-text { color: #b58a24; text-decoration-color: #000; }
-html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.qty-tag, .due-tag) { color: var(--os-orange); text-shadow: var(--os-text); }
+html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.qty-tag, .due-tag, .who-tag) { color: var(--os-orange); text-shadow: var(--os-text); }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .item .emoji-btn { width: 44px; height: 44px; padding: 3px; border: 1px solid #000; border-radius: 0; background: var(--os-pit); box-shadow: inset 1px 1px 0 var(--os-lo), inset -1px -1px 0 #5b5140; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .check { border: 1px solid #000; border-radius: 0; background: var(--os-pit); box-shadow: inset 1px 1px 0 var(--os-lo), inset -1px -1px 0 #5b5140; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .check::before { border-radius: 0; border: 0; box-shadow: none; background: transparent; }
@@ -3569,11 +3867,11 @@ html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .fi
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .field-label::before, html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .field-label::after { display: none; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .items .aisle { color: var(--os-orange); text-shadow: var(--os-text); font-weight: 400; letter-spacing: 0; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .brand { color: var(--os-yellow); text-shadow: var(--os-text); font-weight: 400; }
-html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.name-show, .name-edit, .dress-search, .qty-tag, .due-tag, .badge, .dock-badge, .picker input, .picker select) { border-radius: 0; }
+html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.name-show, .name-edit, .dress-search, .qty-tag, .due-tag, .who-tag, .badge, .dock-badge, .picker input, .picker select) { border-radius: 0; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .name-show { background: var(--os-dark); border: 1px solid #000; box-shadow: inset 1px 1px 0 var(--os-lo), inset -1px -1px 0 var(--os-hi); color: var(--os-yellow); text-shadow: var(--os-text); }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .name-edit { background: var(--os-red); color: #fff; border: 1px solid #000; text-shadow: var(--os-text); box-shadow: inset 1px 1px 0 #b8432f, inset -1px -1px 0 #4a130b; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .dress-search { background: var(--os-pit); border: 1px solid #000; color: var(--os-yellow); box-shadow: inset 1px 1px 0 var(--os-lo), inset -1px -1px 0 #5b5140; }
-html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.qty-tag, .due-tag) { background: var(--os-pit); border: 1px solid #000; }
+html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.qty-tag, .due-tag, .who-tag) { background: var(--os-pit); border: 1px solid #000; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .gear-btn { border-radius: 0; background: var(--os-stone); border: 1px solid #000; box-shadow: inset 1px 1px 0 var(--os-hi), inset -1px -1px 0 var(--os-lo); }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.gear-btn, .dock-icon)::before, html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) :is(.gear-btn, .dock-icon)::after { display: none; }
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .stage .bubble:not(.in-sheet) { background: none; border: 0; box-shadow: none; color: var(--os-yellow); text-shadow: -1px 0 #000, 1px 0 #000, 0 -1px #000, 0 1px #000; font-size: 1.05rem; }
@@ -3652,6 +3950,14 @@ html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .op
 .pet.handdance:not(#x) :is(.foot-l, .shoe-l) { animation: bs-foot-l 3.6s ease-in-out 3; }
 .pet.handdance:not(#x) :is(.foot-r, .shoe-r) { animation: bs-foot-r 3.6s ease-in-out 3; }
 .pet.handdance :is(.ear-l, .ear-r) { animation: ear-jiggle-l .4s ease-out 27; }
+/* the left foot goes across behind him and his other foot: while it is away from its place the shoe is the copy drawn behind the body (outfit-feet-back), and the front one is hidden */
+.outfit-feet-back { visibility: hidden; }
+.pet.handdance:not(#x) .outfit-feet-back { animation: bs-back-vis 3.6s linear 3; }
+.pet.handdance:not(#x) .outfit-feet-back .shoe-l { animation: bs-foot-l 3.6s ease-in-out 3; }
+.pet.handdance:not(#x) .outfit-feet .shoe-l { animation: bs-foot-l 3.6s ease-in-out 3, bs-front-vis 3.6s linear 3; }
+@keyframes bs-back-vis { 0%, 5.55% { visibility: hidden; } 5.56%, 27.77% { visibility: visible; } 27.78%, 100% { visibility: hidden; } }
+@keyframes bs-front-vis { 0%, 5.55% { visibility: visible; } 5.56%, 27.77% { visibility: hidden; } 27.78%, 100% { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .outfit-feet-back, .pet.handdance .outfit-feet-back { animation: none; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .pet.handdance :is(.pet-svg, .arm-l, .arm-r, .ear-l, .ear-r), .pet.handdance:not(#x) :is(.foot-l, .shoe-l, .foot-r, .shoe-r) { animation: none; } }
 
 html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .stage { border: 0; border-radius: 0; box-shadow: none; }
@@ -3683,7 +3989,7 @@ html:root[data-skin="quest"][data-quest="bonfire"] .item:hover { background: rgb
 html:root[data-skin="quest"][data-quest="bonfire"] .item.done { background: rgba(9, 8, 7, .6); }
 html:root[data-skin="quest"][data-quest="bonfire"] .item-text { color: var(--os-yellow); text-shadow: none; font-weight: 500; font-size: 1.06em; }
 html:root[data-skin="quest"][data-quest="bonfire"] .item.done .item-text { color: #857a5c; text-decoration-color: #5b4f33; }
-html:root[data-skin="quest"][data-quest="bonfire"] :is(.qty-tag, .due-tag) { color: var(--os-orange); text-shadow: none; background: #0d0b0a; border: 1px solid #3a3220; border-radius: 2px; }
+html:root[data-skin="quest"][data-quest="bonfire"] :is(.qty-tag, .due-tag, .who-tag) { color: var(--os-orange); text-shadow: none; background: #0d0b0a; border: 1px solid #3a3220; border-radius: 2px; }
 html:root[data-skin="quest"][data-quest="bonfire"] :is(.item .emoji-btn, .check) { background: #0d0b0a; border: 1px solid #4a3f28; border-radius: 2px; box-shadow: inset 0 0 0 1px #000; }
 html:root[data-skin="quest"][data-quest="bonfire"] .item:not(.done) .check::before { background: transparent; border: 1.5px solid #8f8059; box-shadow: none; }
 html:root[data-skin="quest"][data-quest="bonfire"] .item.done .check::before { background-color: #b3541d; border: 0; outline: 1px solid #e0a04a; outline-offset: -3px; }
@@ -4067,7 +4373,7 @@ html:root[data-skin="sweet"] .item-text { color: var(--sw-ink); font-weight: 600
 html:root[data-skin="sweet"] .item.done .item-text { color: #cfa9b6; text-decoration-color: #f59ab5; }
 html:root[data-skin="sweet"] .check::before { border: 2.5px solid #f3a3bb; background: #fff; box-shadow: inset 0 2px 0 rgba(235, 150, 175, .25); }
 html:root[data-skin="sweet"] .item.done .check::before { background-color: var(--sw-pink); border-color: var(--sw-pink-d); }
-html:root[data-skin="sweet"] :is(.qty-tag, .due-tag) { background: #ffe3ec; color: #b35a78; border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1.5px #f7c0d0; }
+html:root[data-skin="sweet"] :is(.qty-tag, .due-tag, .who-tag) { background: #ffe3ec; color: #b35a78; border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1.5px #f7c0d0; }
 /* buttons: glossy pastel pills with a soft edge under them */
 html:root[data-skin="sweet"] :is(.pill-btn, .recipe-btn, .mic-btn, .cal-add-btn, .gear-btn, .dress-tabs button, .picker-grid button, .list-tab, .closet-btn) {
   background: var(--sw-gloss), linear-gradient(180deg, #fffaf6, #ffeaf0); color: #b35a78; border: 2px solid var(--sw-edge); border-radius: 999px; box-shadow: 0 3px 0 var(--sw-edge); text-shadow: none;
@@ -4123,6 +4429,8 @@ html[data-scene$="clip"] .pet.chorus .arm-l, html[data-list="todo"] .pet.chorus 
 #dressSheet:has(#dressTabs [data-tab="pet"][aria-selected="true"]) .pet-subs { display: grid; }
 .pet-subs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 7px 4px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper, #fff); color: var(--ink); font: inherit; font-weight: 800; font-size: .85rem; box-shadow: 0 2px 0 var(--shadow); cursor: pointer; }
 .pet-subs button img { width: 20px; height: 20px; flex: none; }
+.pet-subs button { position: relative; }
+.pet-subs .skin-count { top: -6px; left: auto; right: 8px; }   /* the number of skins, on the Skin button */
 .pet-subs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: transparent; transform: translateY(-1px); }
 .pet-subbed:not(.pet-filtering)[data-sub="species"] :is(.sub-skin, .sub-persona, .pet-subs-none),
 .pet-subbed:not(.pet-filtering)[data-sub="skin"] :is(.sub-species, .sub-persona),
@@ -4155,7 +4463,11 @@ html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .ad
 /* the top bar (the Shopping / To-do swapper and the gear) and so Fumu's room are the same size in every theme: the themes may restyle them, not resize them */
 html:root:root .scene-bar { height: 38px; box-sizing: content-box; padding-top: 0; padding-bottom: 0; margin: 0; }
 html:root:root .list-tabs { box-sizing: border-box; height: 38px; margin: 0; padding: 3px; border-width: 1.5px; min-width: 200px; align-items: stretch; }
-html:root:root .list-tab { box-sizing: border-box; height: 30px; padding-top: 0; padding-bottom: 0; border-width: 0; flex: 1 1 auto; justify-content: center; }
+html:root:root .list-tab { box-sizing: border-box; height: 30px; padding-top: 0; padding-bottom: 0; border-width: 0; flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+/* three tabs (the Shared one shows in a household): a little tighter so they fit a phone next to the gear */
+html:root:root .list-tabs:has(> #tabShared:not([hidden])) { gap: 2px; min-width: 0; }
+html:root:root .list-tabs:has(> #tabShared:not([hidden])) .list-tab { padding-left: 9px; padding-right: 9px; gap: 3px; letter-spacing: 0; }
+html:root:root[data-quest="bonfire"] .list-tabs:has(> #tabShared:not([hidden])) .list-tab { padding-left: 6px; padding-right: 6px; font-size: .9em; }
 /* Old School and Bonfire draw a frame round the bar: it grows outwards over the room's edge instead of pushing the room down */
 html:root:root[data-skin="quest"][data-quest="osrs"] .scene-bar { margin-block: -5px; }
 html:root:root[data-skin="quest"][data-quest="bonfire"] .scene-bar { margin-block: -4px; }
@@ -4299,3 +4611,156 @@ html:root:root[data-skin="quest"][data-quest="bonfire"] .scene-bar { margin-bloc
 /* the black skins (the black cat and the black Pomeranian) have a darker outline, so they stand out from the dark fur (build 628) */
 .pet:is([data-skin="blackcat"], [data-skin="blackpom"]) :is(.skin, .ear, .tuft path, .fur path, .arm ellipse:not(.arm-hi), .foot) { stroke: #1d1722; }
 .pet[data-skin="blackpom"] .pom-chest { stroke: #1d1722; }
+/* and the outline of their open eyes (build 632) */
+.pet:is([data-skin="blackcat"], [data-skin="blackpom"]) .eyes-open .ink { stroke: #1d1722; }
+
+/* weather (app-weather.js; build 633): falling drops and flakes over the stage, thunderbolts, and a leaf held in his hand */
+.wx-fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.wx-fx i { position: absolute; top: -12%; display: block; }
+.wx-rain i, .wx-storm i { width: 2px; height: 12px; border-radius: 2px; background: linear-gradient(#d4eeff, #6fbff0); opacity: .85; animation: wx-fall .9s linear infinite; }
+.wx-storm { background: linear-gradient(rgba(70, 80, 125, .2), rgba(70, 80, 125, .04)); }
+.wx-storm i { height: 17px; transform: rotate(14deg); animation-name: wx-fall-slant; }
+@keyframes wx-fall { from { translate: 0 0; } to { translate: 0 200px; } }
+@keyframes wx-fall-slant { from { translate: 0 0; } to { translate: -28px 200px; } }
+.wx-snow i { width: var(--s, 5px); height: var(--s, 5px); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.2px #bcd8ee; animation: wx-snow 4s linear infinite; }
+@keyframes wx-snow { 0% { translate: 0 0; } 33% { translate: 9px 66px; } 66% { translate: -7px 132px; } 100% { translate: 4px 200px; } }
+.wx-cold i { width: 6px; height: 6px; background: #d4ecff; rotate: 45deg; opacity: 0; animation: wx-twinkle 2.6s ease-in-out infinite; }
+@keyframes wx-twinkle { 0%, 100% { opacity: 0; scale: .4; } 50% { opacity: .9; scale: 1; } }
+.wx-bob { animation: wx-bob 2.6s ease-in-out infinite; }
+@keyframes wx-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+.wx-splash { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; animation: wx-splash 1.1s ease-out infinite; }
+@keyframes wx-splash { 0% { opacity: 0; scale: .2; } 12% { opacity: 1; scale: .7; } 55% { opacity: .9; scale: 1.1; } 100% { opacity: 0; scale: 1.3; } }
+.wx-rain, .wx-storm { z-index: 0; }   /* the rain falls behind him and his leaf, so the drops land on them instead of going through */
+/* (each wisp is placed by app-weather.js) */
+.wx-heat { position: absolute; height: 14px; opacity: 0; animation: wx-heat 5.5s ease-in-out infinite; }
+@keyframes wx-heat { 0% { translate: 0 0; opacity: 0; } 25% { opacity: .22; } 75% { opacity: .12; } 100% { translate: 6px -70px; opacity: 0; } }
+.wx-hot { background: linear-gradient(transparent 55%, rgba(255, 170, 90, .08)); }
+/* the fan: held in the spare right hand and waved by the arm */
+#pet[data-arms="idle"]:not(.desk, .tucked, [data-prop], [data-state="sleepy"]) .arm-r .wx-fan { display: inline; }
+#pet[data-arms="idle"]:not(.desk, .tucked, [data-prop], [data-state="sleepy"]):has(.wx-fan) .arm-r { transform-box: view-box; transform-origin: 133px 110.2px; transform: rotate(136deg); animation: wx-fanning .42s ease-in-out infinite alternate; }
+@keyframes wx-fanning { from { transform: rotate(120deg); } to { transform: rotate(152deg); } }
+.wx-bolt { position: absolute; top: 2%; width: 26px; height: 52px; opacity: 0; filter: drop-shadow(0 0 5px rgba(255, 230, 107, .8)); animation: wx-bolt 6s ease-in-out infinite; }
+@keyframes wx-bolt { 0%, 8%, 100% { opacity: 0; } 2% { opacity: .95; } 4% { opacity: .3; } 6% { opacity: .85; } }
+/* the leaf: held up in the spare right hand (not while it holds a pencil, glass or wand, or the desk pose) */
+.arm .wx-leaf, .arm .wx-fan { display: none; }
+#pet[data-arms="idle"]:not(.desk, .tucked, [data-prop], [data-state="sleepy"]) .arm-r .wx-leaf { display: inline; }
+#pet[data-arms="idle"]:not(.desk, .tucked, [data-prop], [data-state="sleepy"]):has(.wx-leaf) .arm-r { transform-box: view-box; transform-origin: 133px 110.2px; transform: rotate(10deg); animation: none; }
+.stage.bedtime .wx-fx, .stage.bedtime .wx-acc { display: none; }
+/* Mini Fumu has no falling rain in the background (build 726); the splashes on his leaf (build 727), the leaf and a storm's thunderbolts stay */
+html.desktop-pet .wx-rain i, html.desktop-pet .wx-storm i { display: none; }
+@media (prefers-reduced-motion: reduce) { .wx-fx i, .wx-bob, .wx-bolt, .wx-splash, .wx-heat { animation: none; } #pet:has(.wx-fan) .arm-r { animation: none !important; } .wx-fx i { top: 20%; } }
+/* Options in sections (build 732, OPTION_GROUPS in app-options.js): a small heading over a soft panel, like the task sheet's; a section with nothing in it is hidden */
+.opt-section + .opt-section { margin-top: 14px; }
+.opt-section:has(> .opt-body:empty) { display: none; }
+.opt-head { margin: 0 0 6px 8px; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.opt-body { padding: 0 12px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.opt-body > :last-child { border-bottom: 0 !important; box-shadow: none !important; }   /* (the panel's edge ends it; the themes draw a line under every row) */
+html:root[data-skin="quest"] .opt-body { border-radius: 4px; background: rgba(0, 0, 0, .22); }
+html:root[data-skin="quest"] .opt-head { color: var(--hl); }
+.opt-link { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.opt-chev { font-size: 1.4rem; font-weight: 800; line-height: 1; color: var(--muted); }
+/* Phone alerts (app-phone.js, only in the Android app): the switch, the morning alert a step in under it, and a note when the phone blocks alerts or makes them late; one dashed line under the group */
+.option-group { border-bottom: 1.5px dashed var(--line); padding-bottom: 6px; }
+.option-group > .option { border-bottom: 0 !important; box-shadow: none !important; }   /* (the themes draw a line under every .option) */
+html:root[data-skin="quest"]:is([data-quest="osrs"], [data-quest="bonfire"]) .option-group { border-bottom: 1px solid #1d1810; box-shadow: 0 1px 0 var(--os-hi); }
+html:root[data-skin="quest"][data-quest="bonfire"] .option-group { border-bottom: 1px solid #2a2519; box-shadow: none; }
+.option-group > [hidden] { display: none; }
+.option-sub { padding-left: 14px; }
+.option-phone { display: flex; align-items: center; gap: 8px; padding: 0 4px 6px; }
+.option-phone.option-sub { padding-left: 18px; }
+.option-phone .option-text { flex: 1; margin: 0; }
+.option-phone .pill-btn { flex: none; padding: 4px 12px; font-size: .85rem; }
+.option-phone select { flex: none; }
+.option-weather { padding: 0 4px 10px; border-bottom: 1.5px dashed var(--line); }
+.option:has(#wxOn) { border-bottom: 0; padding-bottom: 4px; }
+.wx-place { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.wx-place input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; padding: 6px 12px; border: 1.5px solid var(--outline); border-radius: 14px; background: var(--surface); color: var(--ink); }
+.wx-suggest { list-style: none; margin: 6px 0 0; padding: 4px; border: 1.5px solid var(--outline); border-radius: 14px; background: var(--surface); box-shadow: 0 2px 0 var(--shadow); max-height: 200px; overflow-y: auto; scrollbar-width: none; }
+.wx-suggest[hidden] { display: none; }
+.wx-suggest button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .88rem; font-weight: 700; text-align: left; cursor: pointer; }
+.wx-suggest button:hover, .wx-suggest button:focus-visible { background: var(--hl-soft); outline: none; }
+.wx-place .pill-btn { flex: none; padding: 6px 12px; font-size: .85rem; }
+.option-weather .option-text { margin: 6px 0 0; }
+.wx-unit { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.wx-unit .pill-btn { padding: 4px 12px; font-size: .85rem; }
+/* the little plant (app-plant.js): a tap makes it wiggle, and a flower gets a soft glow */
+.decor-plant { cursor: pointer; }
+.decor-plant.plant-bloom svg { filter: drop-shadow(0 0 5px rgba(255, 214, 120, .85)); }
+.decor-plant svg { transform-origin: 50% 90%; overflow: visible; }
+
+/* the bunny ears from the Easter gift: a bunny wears the flower crown instead */
+.hat-ears .ge-crown { display: none; }
+.pet[data-species="bunny"] .hat-ears .ge-ears { display: none; }
+.pet[data-species="bunny"] .hat-ears .ge-crown { display: inline; }
+.gift-chip.gift-hat { display: inline-flex; align-items: center; gap: 4px; }
+.gift-chip.gift-hat svg { width: 34px; height: 30px; overflow: visible; }
+.gift-box svg { overflow: visible; }
+.gift-box.opened svg { filter: none; opacity: 1; }
+
+/* the to-do list: a dotted line between the tasks for today and the ones for other days (dayNodes in app.js) */
+.day-divider { list-style: none; height: 0; margin: 8px 14px; border-top: 3px dotted var(--cb-edge-strong); pointer-events: none; }
+
+/* Light and Dark polish (build 673): small touches for the plain looks only (no skin: Sweet, Quest, Old School and Bonfire keep their own), the same tokens in Light, Dark and Auto.
+   A soft lamp glow behind him, a thin lit edge along the top of labels, calmer tape and a dimmer rug in Dark, clearer keyboard focus, softer selection and placeholders, a gentle fade when the theme changes. */
+:root { --pl-lamp: rgba(255, 246, 220, .6); --pl-edge: rgba(255, 255, 255, .7); --pl-tape: .9; --pl-rug: 1; --pl-focus: var(--hl); }
+:root[data-theme="dark"] { --pl-lamp: rgba(255, 186, 120, .15); --pl-edge: rgba(255, 236, 210, .09); --pl-tape: .7; --pl-rug: .85; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --pl-lamp: rgba(255, 186, 120, .15); --pl-edge: rgba(255, 236, 210, .09); --pl-tape: .7; --pl-rug: .85; } }
+html:root:not([data-skin]):not(.desktop-pet) .stage { background: radial-gradient(ellipse 62% 72% at 50% 78%, var(--pl-lamp), transparent 72%); }
+html:root:not([data-skin]) .item:not(.done), html:root:not([data-skin]) .add { box-shadow: 0 3px 0 var(--shadow), 0 0 0 1.5px var(--cb-edge), inset 0 1.5px 0 var(--pl-edge); }
+html:root:not([data-skin]) .item::before { opacity: var(--pl-tape); }
+html:root:not([data-skin]) .item.done::before { opacity: calc(var(--pl-tape) * .5); }
+html:root:not([data-skin]) .cushion { filter: brightness(var(--pl-rug)) saturate(calc(.6 + var(--pl-rug) * .4)); }
+html:root:not([data-skin]) .dock { box-shadow: 0 -3px 0 var(--cb-edge), inset 0 2px 0 var(--cb-shine), 0 -8px 14px -10px var(--shadow); }
+html:root:not([data-skin])::selection, html:root:not([data-skin]) ::selection { background: var(--hl-soft); color: var(--ink); }
+html:root:not([data-skin]) ::placeholder { color: var(--muted); opacity: .75; }
+/* keyboard focus: one clear ring for anything that does not have its own (:where keeps this from beating a rule that does) */
+:where(button, [role="button"], [role="switch"], select, input, textarea, summary, a[href]):focus-visible { outline: 2.5px solid var(--pl-focus); outline-offset: 2px; }
+html[data-theme="dark"]:not([data-skin]) body { -webkit-font-smoothing: antialiased; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:root:not([data-skin]) .dock-icon { transition: transform .15s ease, box-shadow .15s ease; }
+  html:root:not([data-skin]) .dock button:hover:not(:active) .dock-icon { transform: translateY(-2px) rotate(var(--tilt, -4deg)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:root:not([data-skin]), html:root:not([data-skin]) body { transition: background-color .35s ease, color .35s ease; }
+}
+
+/* Alerts in Light and Dark (build 676): the plain card, now a paper note like the list rows: a strip of tape in the colour of its kind (note, link, Claude, reminder), a dashed cut line,
+   the icon on a round sticker, the main button filled and the others quiet. The themed looks (Sweet, Quest, Old School, Bonfire: any `al-*` class) keep their own. */
+html:not([class*="al-"]) .inbox-card, html:not([class*="al-"]) .remind-card { --ac: #a9dcc3; position: absolute; grid-template-columns: 38px 1fr; gap: 1px 10px; padding: 8px 12px 7px; border: 1.8px solid var(--cb-edge-strong); border-radius: 16px; overflow: visible;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, #fff) 0, var(--surface) 38%); outline: 1.5px dashed var(--cb-edge); outline-offset: -5px;
+  box-shadow: 0 3px 0 var(--shadow), 0 9px 16px -6px var(--shadow), inset 0 1.5px 0 var(--pl-edge, rgba(255, 255, 255, .6)); }
+html:not([class*="al-"]) .link-card { --ac: #a8d4f0; }
+html:not([class*="al-"]) .claude-card { --ac: #c9b3f0; }
+html:not([class*="al-"]) .remind-card { --ac: #f5d36b; }
+html:not([class*="al-"]) .inbox-card::before { content: ""; position: absolute; top: -2px; left: 20px; width: 38px; height: 13px; z-index: 1; background: var(--ac); opacity: .9; transform: rotate(-3deg); pointer-events: none;
+  clip-path: polygon(0 12%, 6% 0, 12% 14%, 18% 0, 24% 14%, 30% 0, 100% 0, 100% 100%, 30% 100%, 24% 86%, 18% 100%, 12% 86%, 6% 100%, 0 88%); }
+html:not([class*="al-"]) .inbox-card .inbox-icon { box-sizing: border-box; width: 36px; height: 36px; padding: 5px; border-radius: 50%; background: color-mix(in srgb, var(--ac) 38%, var(--surface)); border: 2px solid var(--cb-back, #fff); box-shadow: 0 0 0 1.5px var(--cb-edge-strong), 0 2px 2px var(--shadow); }
+html:not([class*="al-"]) .inbox-card .inbox-icon .inbox-bell { width: 100%; height: 100%; }
+html:not([class*="al-"]) .inbox-text b { font-size: 1rem; }
+html:not([class*="al-"]) .inbox-text span { opacity: .75; }
+html:not([class*="al-"]) .inbox-actions { gap: 7px; margin-top: 4px; }
+html:not([class*="al-"]) .inbox-actions button { border: 1.5px solid var(--cb-edge-strong); box-shadow: 0 2px 0 var(--cb-edge-strong); padding: 2px 11px; transition: transform .1s; }
+html:not([class*="al-"]) .inbox-actions button:first-child:not(.inbox-done) { background: var(--hl, var(--accent)); color: #fff; border-color: #fff; box-shadow: 0 0 0 1.5px var(--cb-edge-strong), 0 2px 2px var(--shadow); text-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+html:not([class*="al-"]) .inbox-actions .inbox-done { padding: 2px 9px; background: transparent; box-shadow: none; opacity: .8; }
+html:not([class*="al-"]) .inbox-actions button:active { transform: translateY(2px); box-shadow: none; }
+html.desktop-pet:not([class*="al-"]) .stage .inbox-card { bottom: calc(100% - 24px); }   /* (a little lower: the top of the window must not cut the tape) */
+:root[data-theme="dark"] .inbox-card::before, :root[data-theme="dark"] .remind-card::before { opacity: .78; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .inbox-card::before { opacity: .78; } }
+
+/* recipe sheet: "or" choices under a row (app-recipe.js) */
+.recipe-or { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 6px 44px; }
+.recipe-or button { font: inherit; font-size: .78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--paper-edge); background: transparent; color: var(--ink); cursor: pointer; }
+.recipe-or button[aria-pressed="true"] { background: var(--hl-soft); border-color: var(--hl); }
+.recipe-list label:has(input:not(:checked)) + .recipe-or { opacity: .5; }
+.recipe-list label span { flex: 1; min-width: 0; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }   /* up to two lines, then ... */
+
+/* dark alert cards (Auto, Light and Dark looks): a flat card, no pale gradient at the top and no light edge */
+:root[data-theme="dark"]:not([class*="al-"]) :is(.inbox-card, .remind-card) { background: var(--surface); box-shadow: 0 3px 0 var(--shadow), 0 9px 16px -6px var(--shadow); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]):not([class*="al-"]) :is(.inbox-card, .remind-card) { background: var(--surface); box-shadow: 0 3px 0 var(--shadow), 0 9px 16px -6px var(--shadow); } }
+
+/* the birthday: a month and a day, no year (app-profile.js) */
+.bday-pick { display: flex; gap: 8px; }
+.bday-pick[hidden] { display: none; }
+.bday-pick select { flex: 1; min-width: 0; }
+.recipe-list { gap: 4px; }
+.recipe-list label { padding-top: 8px; padding-bottom: 8px; }

@@ -191,6 +191,8 @@
       // daily gift boxes (bonuses.js): the boxes opened on each recent day and the prizes collected
       gifts: saved.gifts && typeof saved.gifts === 'object' ? saved.gifts : {},
       prizes: saved.prizes && typeof saved.prizes === 'object' ? saved.prizes : {},
+      // the little plant (app-plant.js): how many times it was watered (a task ticked off, up to three a day) and `last` = the last day it was watered times ten plus how many times that day, so both only ever grow and two devices can take the larger
+      plant: parsePlant(saved.plant),
       favourites: saved.favourites && typeof saved.favourites === 'object' ? saved.favourites : {},
       // the night it was put to bed (nightOf): asleep until something is checked off or the morning
       dozing: typeof saved.dozing === 'string' ? saved.dozing : '',
@@ -211,6 +213,12 @@
    * @param {string} [oldBirthday] A birthday saved on the pet by an earlier build.
    * @returns {{name: string, birthday: string}} birthday is "MM-DD" or empty.
    */
+  /** The picked emoji per item text: only text-to-text pairs, whatever a saved or synced copy holds. @param {*} saved @returns {Object<string, string>} */
+  function cleanOverrides(saved) {
+    var out = {};
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) Object.keys(saved).forEach(function (k) { if (typeof saved[k] === 'string' && saved[k].length <= 40) out[k] = saved[k]; });
+    return out;
+  }
   function parsePlayer(saved, oldBirthday) {
     saved = saved && typeof saved === 'object' ? saved : {};
     var day = /^\d\d-\d\d$/;
@@ -225,7 +233,7 @@
    * with the sample shopping list, so the app always opens in a working state.
    * @param {?string} raw  The stored JSON string, or null.
    * @param {function(): string} nextId  Makes ids for sample items.
-   * @returns {{items: Item[], mode: string, stash: Item[], overrides: Object<string,string>, quiet: boolean, lastOpen: number, pet: PetProfile}}
+   * @returns {{items: Item[], mode: string, stash: Item[], shopList: string, otherShop: Item[], overrides: Object<string,string>, quiet: boolean, lastOpen: number, pet: PetProfile}}
    */
   function parseState(raw, nextId) {
     var data = null;
@@ -239,18 +247,22 @@
         data.items.push(item);
       });
     }
-    data.overrides = data.overrides || {};
+    data.overrides = cleanOverrides(data.overrides);
     // the list on show (shopping or to-do) is state.items; the other one waits in state.stash
     data.mode = data.mode === 'todo' ? 'todo' : 'shop';
     if (!Array.isArray(data.stash)) data.stash = [];
+    // in a household there are two shopping lists: state.shopList says which one is in the shopping list's place, the other waits in state.otherShop
+    data.shopList = data.shopList === 'shared' ? 'shared' : 'shop';
+    if (!Array.isArray(data.otherShop)) data.otherShop = [];
     data.items.forEach(cleanTask);
     data.stash.forEach(cleanTask);
+    data.otherShop.forEach(cleanTask);
     data.player = parsePlayer(data.player, data.pet && data.pet.birthday);   // build 196 kept the birthday on the pet
     data.pet = petProfile(data.pet);
     data.settings = settings(data.settings);
     // when each thing last changed, for syncing devices (sync.js); a first launch counts as never edited (time 0), so anything a person did wins
     if (root.Sync) {
-      data.sync = root.Sync.parse(data.sync);
+      data.sync = root.Sync.parse(data.sync, data.pet);
       if (fresh) root.Sync.stamp(data, 0, true);
     }
     // developer-only switches from the dev menu
@@ -271,10 +283,48 @@
    * @property {boolean} cardboard    The cardboard-and-stickers look (off = the classic pink look).
    * @property {boolean} time24      Times on tasks as 14:30 (off: 2:30 PM).
    * @property {boolean} aisles      The shopping list is shown grouped by shop aisle.
+   * @property {boolean} phoneAlerts In the phone app, tasks with a time get a notification.
+   * @property {boolean} morningAlert In the phone app, an alert each morning with the day's tasks.
+   * @property {string} morningTime  HH:MM for the morning alert.
    */
 
+  // ---------- the little plant (build 633) ----------
+  /** The stages of a plant: a seed, a sprout, three sizes of leaves, a bud and then the flower (0 to 6). */
+  var PLANT_STAGES = 7;
+  /** Waterings for it to grow one stage, and the most that count in a day (so a flower takes about a week of ticking things off). */
+  var PLANT_WATERINGS = 3, PLANT_DAILY = 3;
+  /** @param {Date} date @returns {number} The day as a whole number (the same for everyone on that calendar day), for counting days. */
+  function dayNumber(date) { return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000); }
+  /** @param {Object} [saved] @returns {{water: number, last: number}} The plant as kept in the save (older saves counted days: each of those is three waterings). */
+  function parsePlant(saved) {
+    var water = Math.max(0, Math.floor(+(saved && saved.water) || 0)), old = Math.max(0, Math.floor(+(saved && saved.days) || 0));
+    var last = Math.max(0, Math.floor(+(saved && saved.last) || 0));
+    if (!water && old) { water = old * PLANT_WATERINGS; if (last && last < 100000) last = last * 10 + PLANT_DAILY; }   // (the first builds counted watered days and kept the day number as it was)
+    return { water: water, last: last };
+  }
+  /**
+   * @param {{water: number, last: number}} plant @param {number} today The day number now.
+   * @returns {{stage: number, progress: number, flowers: number, thirsty: boolean, bloom: boolean}} How the plant looks: its stage (0 seed to 6 flower), the waterings towards the next stage (0 to 2), the flowers grown so far, whether it has gone two days without water, and whether it is in flower.
+   */
+  function plantInfo(plant, today) {
+    var water = Math.max(0, (plant && plant.water) | 0), last = Math.floor(((plant && plant.last) | 0) / 10), stage = Math.floor(water / PLANT_WATERINGS) % PLANT_STAGES;
+    return { stage: stage, progress: water % PLANT_WATERINGS, flowers: Math.floor(water / (PLANT_WATERINGS * PLANT_STAGES)), thirsty: stage < PLANT_STAGES - 1 && last > 0 && today - last >= 2, bloom: stage === PLANT_STAGES - 1 };
+  }
+  /**
+   * Waters the plant: each task ticked off gives it a drink, up to three a day. It never dies and it waits when days are missed.
+   * @param {Object} profile The pet (pet.plant is changed). @param {number} today The day number now.
+   * @returns {{watered: boolean, stage: number, grew: boolean, bloomed: boolean, picked: boolean}} Whether it got a drink now, its stage after, whether that was a new stage, whether it just came into flower, and whether the flower was just picked for a new seed.
+   */
+  function waterPlant(profile, today) {
+    var p = profile.plant || (profile.plant = { water: 0, last: 0 }), before = plantInfo(p, today).stage, day = Math.floor(p.last / 10), n = day === today ? p.last % 10 : 0;
+    if (n >= PLANT_DAILY) return { watered: false, stage: before, grew: false, bloomed: false, picked: false };
+    p.water += 1; p.last = today * 10 + n + 1;
+    var stage = plantInfo(p, today).stage;
+    return { watered: true, stage: stage, grew: stage !== before, bloomed: stage === PLANT_STAGES - 1 && before !== stage, picked: stage === 0 && before !== 0 };
+  }
+
   /** The settings a new phone starts with: everything on. */
-  var DEFAULT_SETTINGS = { sounds: true, vibration: true, daydreams: true, suggestions: false, fairPlayTips: true, goalToasts: true, cardboard: true, time24: true, aisles: true };
+  var DEFAULT_SETTINGS = { sounds: true, ambience: true, vibration: true, daydreams: true, suggestions: false, fairPlayTips: true, goalToasts: true, cardboard: true, time24: true, aisles: true, phoneAlerts: true, morningAlert: false };
 
   /**
    * Fills in any settings missing from what was saved.
@@ -288,6 +338,7 @@
     });
     // sounds and daydreams are always on now (there is no switch for them; quiet mode mutes sound)
     out.sounds = out.daydreams = true;
+    out.morningTime = saved && isTimeKey(saved.morningTime) ? saved.morningTime : '08:00';   // (the one setting that is not a switch)
     return out;
   }
 
@@ -344,7 +395,7 @@
     { id: 'weekly', label: 'Every week', days: 7 },
     { id: 'weekdays', label: 'Weekdays (Mon to Fri)', dow: [1, 2, 3, 4, 5] },
     { id: 'weekends', label: 'Weekends', dow: [6, 0] },
-    { id: 'days', label: 'Certain days of the week…', dow: null },   // the days are on the task (item.days)
+    { id: 'days', label: 'On certain days…', dow: null },   // the days are on the task (item.days)
     { id: 'monthly', label: 'Every month', months: 1 },
     { id: 'yearly', label: 'Every year', months: 12 }
   ];
@@ -437,6 +488,54 @@
       k++;
     } while (next <= today && k < 4000);
     return next;
+  }
+  /** How many alerts the phone app keeps waiting at once, and how far ahead (Android has a limit per app). */
+  var ALERT_MAX = 40, ALERT_DAYS = 30, ALERT_SNOOZE = 0x20000000, ALERT_MORNING = 0x40000000, MORNING_DAYS = 7;
+  /**
+   * The morning alerts for the next MORNING_DAYS days: on each day with tasks due or late by then, one alert at `time`
+   * with that day's tasks (as the list stands now; it is worked out again after every change).
+   * @param {Item[]} items  Both lists.
+   * @param {number} now  ms
+   * @param {string} time  HH:MM
+   * @returns {{id: number, day: string, at: number, today: string[], late: number}[]}
+   */
+  function morningPlan(items, now, time) {
+    if (!isTimeKey(time)) return [];
+    var tasks = (items || []).filter(function (i) { return i && !i.done && isDayKey(i.due); }), out = [];
+    var day = dayKey(new Date(now));
+    for (var n = 0; n < MORNING_DAYS; n++, day = addDays(day, 1)) {
+      var d = dayDate(day);
+      d.setHours(+time.slice(0, 2), +time.slice(3, 5), 0, 0);
+      if (d.getTime() <= now) continue;
+      var due = tasks.filter(function (i) { return i.due === day; }).sort(function (a, b) { return (a.time || '') < (b.time || '') ? -1 : (a.time || '') > (b.time || '') ? 1 : 0; });
+      var late = tasks.filter(function (i) { return i.due < day; }).length;
+      if (due.length || late) out.push({ id: ALERT_MORNING + n, day: day, at: d.getTime(), today: due.map(function (i) { return String(i.text || ''); }), late: late });
+    }
+    return out;
+  }
+  /** @returns {number} A whole number for a task id, the same every time (Android alerts need a number). */
+  function alertId(id) {
+    var h = 0, s = String(id);
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return (h & 0x1fffffff) + 1;   // 1 to 2^29: a snooze is +2^29 (ALERT_SNOOZE), morning alerts are from 2^30 (ALERT_MORNING), all below Android's 2^31
+  }
+  /**
+   * The phone alerts to keep waiting: one per task that is not done and has a day and a time still to come
+   * (within ALERT_DAYS, soonest first, at most ALERT_MAX). A repeating task has one alert, its next one.
+   * @param {Item[]} items  Both lists (only tasks have times).
+   * @param {number} now  ms
+   * @returns {{id: number, task: string, text: string, emoji: string, at: number}[]}
+   */
+  function alertPlan(items, now) {
+    var end = now + ALERT_DAYS * 864e5, seen = {};
+    return (items || []).filter(function (i) { return i && !i.done && isDayKey(i.due) && isTimeKey(i.time); }).map(function (i) {
+      var d = dayDate(i.due);
+      d.setHours(+i.time.slice(0, 2), +i.time.slice(3, 5), 0, 0);
+      return { id: alertId(i.id), task: String(i.id), text: String(i.text || ''), emoji: i.emoji || '', at: d.getTime() };
+    }).filter(function (a) {
+      if (a.at <= now || a.at > end || seen[a.id]) return false;
+      return (seen[a.id] = true);
+    }).sort(function (a, b) { return a.at - b.at; }).slice(0, ALERT_MAX);
   }
   /**
    * Puts the open tasks in due order: late ones, then today's, then the undated ones (they are not for any later day,
@@ -560,7 +659,7 @@
   }
   /** Drops a due day or repeat that isn't valid (from old or damaged saves). */
   function cleanTask(item) {
-    if (item && item.qty !== undefined) { var q = typeof item.qty === 'string' ? item.qty.trim().slice(0, 20) : ''; if (q) item.qty = q; else delete item.qty; }   // the amount to buy, like "2 tbsp"
+    if (item && item.qty !== undefined) { var q = typeof item.qty === 'string' ? item.qty.trim().slice(0, 40) : ''; if (q) item.qty = q; else delete item.qty; }   // the amount to buy, like "2 tbsp"
     if (item && item.due !== undefined && !isDayKey(item.due)) delete item.due;
     if (item && item.time !== undefined && (!item.due || !isTimeKey(item.time))) delete item.time;
     if (item && item.until !== undefined && (!isDayKey(item.until) || !item.repeat || !item.due)) delete item.until;
@@ -2309,6 +2408,12 @@
     recordEaten: recordEaten,
     recordTrip: recordTrip,
     recordTripStamp: recordTripStamp,
+    PLANT_STAGES: PLANT_STAGES,
+    PLANT_WATERINGS: PLANT_WATERINGS,
+    parsePlant: parsePlant,
+    dayNumber: dayNumber,
+    plantInfo: plantInfo,
+    waterPlant: waterPlant,
     refundEaten: refundEaten,
     recordFavourite: recordFavourite,
     refundFavourite: refundFavourite,
@@ -2323,10 +2428,11 @@
     isUnlocked: isUnlocked,
     gateFor: gateFor,
     emojiFor: emojiFor,
-    splitSpoken: splitSpoken, wornIds: wornIds, toggleWorn: toggleWorn, faceStack: faceStack, isFarOff: isFarOff, PLAN_AHEAD_DAYS: PLAN_AHEAD_DAYS, monthGrid: monthGrid, tasksOn: tasksOn, addStamp: addStamp, stampTotal: stampTotal, AISLES: AISLES, aisleOf: aisleOf, groupByAisle: groupByAisle, cleanTask: cleanTask, firstOnDays: firstOnDays, repeatDays: repeatDays, REPEATS: REPEATS, REPEAT_SPANS: REPEAT_SPANS, untilFor: untilFor, isDayKey: isDayKey, isTimeKey: isTimeKey, addDays: addDays, addMonths: addMonths, daysUntil: daysUntil, dueInfo: dueInfo, nextDue: nextDue, sortByDue: sortByDue,
+    splitSpoken: splitSpoken, wornIds: wornIds, toggleWorn: toggleWorn, faceStack: faceStack, isFarOff: isFarOff, PLAN_AHEAD_DAYS: PLAN_AHEAD_DAYS, monthGrid: monthGrid, tasksOn: tasksOn, addStamp: addStamp, stampTotal: stampTotal, AISLES: AISLES, aisleOf: aisleOf, groupByAisle: groupByAisle, cleanTask: cleanTask, firstOnDays: firstOnDays, repeatDays: repeatDays, REPEATS: REPEATS, REPEAT_SPANS: REPEAT_SPANS, untilFor: untilFor, isDayKey: isDayKey, isTimeKey: isTimeKey, addDays: addDays, addMonths: addMonths, daysUntil: daysUntil, dueInfo: dueInfo, nextDue: nextDue, sortByDue: sortByDue, alertPlan: alertPlan, alertId: alertId, morningPlan: morningPlan, ALERT_SNOOZE: ALERT_SNOOZE, ALERT_MORNING: ALERT_MORNING,
     createItem: createItem,
     petProfile: petProfile,
     parsePlayer: parsePlayer,
+    cleanOverrides: cleanOverrides,
     CLOSET_MAX: CLOSET_MAX,
     cleanOutfitName: cleanOutfitName,
     parseCloset: parseCloset,
